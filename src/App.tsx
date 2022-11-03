@@ -8,7 +8,6 @@ export const App = () => (
     <Providers>
         <Switch>
             <Route exact path="/" component={Main} />
-            <Route exact path="/kyc" component={Kyc} />
             <Redirect exact from="*" to="/" />
         </Switch>
     </Providers>
