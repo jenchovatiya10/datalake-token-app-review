@@ -1,6 +1,5 @@
 import { Redirect, Route, Switch } from 'react-router-dom';
 
-import { Kyc } from './pages/Kyc';
 import { Main } from './pages/Main';
 import { Providers } from './Providers';
 
