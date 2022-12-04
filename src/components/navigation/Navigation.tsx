@@ -28,12 +28,6 @@ export const Navigation = () => {
     const lakeBalanceAsBigNumber = useTokenBalance(lakeAddress, account);
 
     useEffect(() => {
-        if (!account) {
-            activateProvider();
-        }
-    }, [account]);
-
-    useEffect(() => {
         if (!!provider && provider.chainId !== chainIdAsHex) {
             switchNetwork(chainId);
         }
