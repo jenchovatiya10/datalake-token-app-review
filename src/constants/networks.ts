@@ -5,7 +5,7 @@ export const networks = {
         name: 'mainnet',
         chainId: 1,
         chainIdAsHex: '0x1',
-        rpcUrl: `https://mainnet.infura.io/v3/${infuraId}`,
+        rpcUrl: `https://rpc.flashbots.net`,
     },
     goerli: {
         name: 'goerli',
