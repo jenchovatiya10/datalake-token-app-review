@@ -12,7 +12,7 @@ import { WidgetBody } from './WidgetBody';
 interface Widget {
     name: string;
     isOpen: boolean;
-    secondline: string;
+    secondline?: string;
     component: ReactNode;
 }
 
