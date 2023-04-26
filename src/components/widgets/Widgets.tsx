@@ -25,7 +25,7 @@ const defaultWidgetsState = [
     {
         name: 'SWAP $LAKE',
         isOpen: false,
-        secondline: "Protected by Flashbots 🤖",
+        ///secondline: "Protected by Flashbots 🤖",
         component: <SwapCustomWidget />,
     },
     {
