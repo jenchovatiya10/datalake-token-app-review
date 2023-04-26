@@ -76,7 +76,7 @@ export const ScheduleCard = ({ vestingSchedule }: Props) => {
                 <div className="w-full flex flex-col items-center justify-between mt-8">
                     <div className="w-full flex justify-between">
                         <span className="w-[30%] font-kanit-regular color-gray-gradient text-shadow text-xs tracking-[.1em] text-center">
-                            CLIFF
+                            DURATION
                         </span>
                         <span className="w-[30%] font-kanit-regular color-gray-gradient text-shadow text-xs tracking-[.1em] text-center">
                             UNLOCKED
