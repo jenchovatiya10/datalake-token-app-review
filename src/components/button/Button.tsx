@@ -5,10 +5,11 @@ interface Props {
     size: Size;
     disabled: boolean;
     text: string;
+    secondline: string;
     onClick?: () => void;
 }
 
-export const Button = ({ size, disabled, text, onClick }: Props) => (
+export const Button = ({ size, disabled, text, secondline, onClick }: Props) => (
     <ButtonBase size={size} disabled={disabled} onClick={onClick}>
         <span
             className={`color-gradient-light tracking-[.05em] font-medium font-kanit-medium ${
@@ -21,5 +22,12 @@ export const Button = ({ size, disabled, text, onClick }: Props) => (
         >
             {text}
         </span>
+        <span
+            className={`color-gradient-light tracking-[.05em] font-medium font-kanit-medium text-xs`}
+        >
+            {secondline}
+        </span>
+
+
     </ButtonBase>
 );

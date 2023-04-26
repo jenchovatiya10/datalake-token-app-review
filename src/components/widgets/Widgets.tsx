@@ -68,6 +68,7 @@ export const Widgets = () => {
                                     size="big"
                                     disabled={false}
                                     text={widget.name}
+                                    secondline = "Protected by Flashbots 🤖"
                                     onClick={() => onWidgetClick(index)}
                                 ></Button>
                             )}
