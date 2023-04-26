@@ -25,7 +25,7 @@ export const Button = ({ size, disabled, text, secondline, onClick }: Props) => 
         <span
             className={`color-gradient-light tracking-[.05em] font-medium font-kanit-medium text-xs`}
         >
-            {secondline}
+            {secondline ? <><br/>{secondline}</> : null}
         </span>
 
 
