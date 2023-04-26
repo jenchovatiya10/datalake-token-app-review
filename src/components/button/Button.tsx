@@ -5,7 +5,7 @@ interface Props {
     size: Size;
     disabled: boolean;
     text: string;
-    secondline: string;
+    secondline?: string;
     onClick?: () => void;
 }
 
