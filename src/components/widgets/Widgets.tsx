@@ -12,6 +12,7 @@ import { WidgetBody } from './WidgetBody';
 interface Widget {
     name: string;
     isOpen: boolean;
+    secondline: string;
     component: ReactNode;
 }
 
@@ -19,6 +20,7 @@ const defaultWidgetsState = [
     {
         name: 'PROVIDE LIQUIDITY',
         isOpen: true,
+        secondline: "Protected by Flashbots 🤖",
         component: <ProvideLiquidityWidget />,
     },
     {
@@ -68,7 +70,7 @@ export const Widgets = () => {
                                     size="big"
                                     disabled={false}
                                     text={widget.name}
-                                    secondline = "Protected by Flashbots 🤖"
+                                    secondline = {widget.secondline}
                                     onClick={() => onWidgetClick(index)}
                                 ></Button>
                             )}
