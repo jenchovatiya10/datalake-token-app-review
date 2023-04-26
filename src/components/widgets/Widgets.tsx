@@ -20,12 +20,12 @@ const defaultWidgetsState = [
     {
         name: 'PROVIDE LIQUIDITY',
         isOpen: true,
-        secondline: "Protected by Flashbots 🤖",
         component: <ProvideLiquidityWidget />,
     },
     {
         name: 'SWAP $LAKE',
         isOpen: false,
+        secondline: "Protected by Flashbots 🤖",
         component: <SwapCustomWidget />,
     },
     {
