@@ -1,15 +1,15 @@
 import { BuyWidget } from '../widgets/buy/BuyWidget';
 import { ConnectWallet } from '../connectWallet/ConnectWallet';
-import { WalletConnectContext } from '../../context';
 import { useContext } from 'react';
+import { useWalletConnectClient } from '../../context/ClientContext';
 
 export const BuyCrypto = () => {
-    const { account } = useContext(WalletConnectContext);
+    const { accounts } = useWalletConnectClient();
     return (
         <>
             <div
                 className={`w-full h-[80vh] flex m-auto ${
-                    account ? '' : 'blur-sm pointer-events-none'
+                    accounts ? '' : 'blur-sm pointer-events-none'
                 }`}
             >
                 <div className="w-full flex flex-col items-center bg-black-600 rounded-[16px] m-auto box-shadow">
@@ -19,7 +19,7 @@ export const BuyCrypto = () => {
                     <BuyWidget />
                 </div>
             </div>
-            {!account && <ConnectWallet />}
+            {!accounts && <ConnectWallet />}
         </>
     );
 };

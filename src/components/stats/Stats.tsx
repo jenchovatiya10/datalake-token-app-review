@@ -8,11 +8,11 @@ import { JsonRpcProvider } from '@ethersproject/providers';
 import { LakeStats } from '../../interfaces/lakeStat.interface';
 import { REFRESH_STATS_INTERVAL } from '../../constants/commons';
 import { StatElement } from './StatElement';
-import { WalletConnectContext } from '../../context';
 import { formatValue } from '../../utils/formatValue';
 import metamaskIcon from './../../assets/icons/metamask-icon.svg';
 import { useConfig } from '../../hooks/use-config';
 import { useLakeStats } from '../../hooks/use-lake-stats';
+import { useWalletConnectClient } from '../../context/ClientContext';
 
 const zeroStats = {
     marketCup: 0,
@@ -28,22 +28,24 @@ const zeroStats = {
 export const Stats = () => {
     const [lakeStats, setLakeStats] = useState<LakeStats>(zeroStats);
     const { lakeAddress } = useConfig();
-    const { library } = useContext(WalletConnectContext);
+    const { web3Provider } = useWalletConnectClient();
 
     useEffect(() => {
         const interval = setInterval(() => {
-            if (library) {
-                fetchData(library).catch(console.error);
+            if (web3Provider) {
+                fetchData(web3Provider).catch(console.error);
             }
         }, REFRESH_STATS_INTERVAL);
         return () => clearInterval(interval);
     }, []);
 
     useEffect(() => {
-        if (library) {
-            fetchData(library).catch(console.error);
+        console.log('USE EFFECT');
+        console.log(web3Provider, 'PROVIDER');
+        if (web3Provider) {
+            fetchData(web3Provider).catch(console.error);
         }
-    }, [library]);
+    }, [web3Provider]);
 
     const fetchData = async (library: JsonRpcProvider) => {
         setLakeStats(await useLakeStats(library));

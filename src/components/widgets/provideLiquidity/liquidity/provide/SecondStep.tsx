@@ -23,7 +23,6 @@ import { IPool } from '../../../../../interfaces/pool.interface';
 import { IPositionDetails } from '../../../../../interfaces/positionDetails.interface';
 import { Settings } from '../Settings';
 import { TokenInput } from '../../TokenInput';
-import { WalletConnectContext } from '../../../../../context';
 import { nearestUsableTick } from '@uniswap/v3-sdk';
 import { parseBigNumber } from '../../../../../utils/parseBigNumber';
 import { parseUnits } from 'ethers/lib/utils';
@@ -33,6 +32,7 @@ import { useLakePrice } from '../../../../../hooks/use-lake-price';
 import { usePoolContract } from '../../../../../hooks/use-pool-contract';
 import { useProvideLiquidity } from '../../../../../hooks/use-provide-liquidity';
 import { useWethPrice } from '../../../../../hooks/use-weth-price';
+import { useWalletConnectClient } from '../../../../../context/ClientContext';
 
 type Props = {
     pool: IPool;
@@ -47,7 +47,7 @@ export const SecondStep = ({
     selectedPosition,
     refreshPositions,
 }: Props) => {
-    const { account, library } = useContext(WalletConnectContext);
+    const { accounts, web3Provider } = useWalletConnectClient();
     const {
         lakeAddress,
         wethAddress,
@@ -81,15 +81,15 @@ export const SecondStep = ({
     const [isTokenApproving, setIsTokenApproving] = useState(false);
     const [isLakeApproving, setIsLakeApproving] = useState(false);
     const [isLiquidityProviding, setIsLiquidityProviding] = useState(false);
-    const tokenBalanceAsBigNumber = useTokenBalance(tokenAddress, account);
+    const tokenBalanceAsBigNumber = useTokenBalance(tokenAddress, accounts[0]);
     const tokenAllowance = useTokenAllowance(
         tokenAddress,
-        account,
+        accounts[0],
         nonfungiblePositionManagerAddress,
     );
     const lakeAllowance = useTokenAllowance(
         lakeAddress,
-        account,
+        accounts[0],
         nonfungiblePositionManagerAddress,
     );
 
@@ -132,8 +132,11 @@ export const SecondStep = ({
                 nearestUsableTick(state.tick, immutables.tickSpacing),
             );
         };
-        if (library && pool) {
-            const poolContract = usePoolContract(library, pool.poolAddress);
+        if (web3Provider && pool) {
+            const poolContract = usePoolContract(
+                web3Provider,
+                pool.poolAddress,
+            );
             fetchData(poolContract).catch(console.error);
         }
     }, [pool]);
@@ -177,10 +180,10 @@ export const SecondStep = ({
     };
 
     const onProvideLiquidityClick = async () => {
-        if (library && account) {
+        if (web3Provider && accounts) {
             setIsLiquidityProviding(true);
             await useProvideLiquidity(
-                library,
+                web3Provider,
                 tokenInputValue,
                 tokenAddress,
                 tokenDecimals,
@@ -189,7 +192,7 @@ export const SecondStep = ({
                 transactionDeadline,
                 tickLower,
                 tickUpper,
-                account,
+                accounts[0],
                 selectedPosition,
             );
             setIsLiquidityProviding(false);
@@ -224,7 +227,7 @@ export const SecondStep = ({
         const tokenContract = new Contract(
             tokenAddress,
             ERC20Abi,
-            library?.getSigner(account),
+            web3Provider?.getSigner(accounts[0]),
         );
 
         const resp = await tokenContract.approve(

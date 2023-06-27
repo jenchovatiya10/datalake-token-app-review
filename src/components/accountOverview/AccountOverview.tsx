@@ -8,7 +8,6 @@ import { IVestingSchedule } from '../../interfaces/vestingSchedule.interface';
 import { JsonRpcProvider } from '@ethersproject/providers';
 import { ProgressChart } from './progressChart/ProgressChart';
 import { REFRESH_LAKE_PRICE_INTERVAL } from '../../constants/commons';
-import { WalletConnectContext } from '../../context';
 import dropIcon from '../../assets/icons/drop-icon.svg';
 import { formatVestingScheduleData } from '../../utils/formatVestingScheduleData';
 import lockClosedIcon from '../../assets/icons/lock-closed-icon.svg';
@@ -20,9 +19,10 @@ import { useLakePrice } from '../../hooks/use-lake-price';
 import { usePositions } from '../../hooks/use-positions';
 import { useTgeTimestamp } from '../../hooks/use-tge-timestamp';
 import { useTokenBalance } from '@usedapp/core';
+import { useWalletConnectClient } from '../../context/ClientContext';
 
 export const AccountOverview = () => {
-    const { account, library } = useContext(WalletConnectContext);
+    const { accounts, web3Provider } = useWalletConnectClient();
     const { lakeAddress } = useConfig();
     const [lakeBalance, setLakeBalance] = useState(0);
     const [lakePrice, setLakePrice] = useState(0);
@@ -33,7 +33,7 @@ export const AccountOverview = () => {
     const [vestingSchedules, setVestingSchedules] = useState<
         IVestingSchedule[]
     >([]);
-    const lakeBalanceAsBigNumber = useTokenBalance(lakeAddress, account);
+    const lakeBalanceAsBigNumber = useTokenBalance(lakeAddress, accounts[0]);
 
     useEffect(() => {
         updatePrice().catch(console.error);
@@ -56,10 +56,10 @@ export const AccountOverview = () => {
             setPositionsCount((await usePositions(library, account)).length);
         };
 
-        if (library && account) {
-            fetchData(library, account).catch(console.error);
+        if (web3Provider && accounts) {
+            fetchData(web3Provider, accounts[0]).catch(console.error);
         }
-    }, [library, account]);
+    }, [web3Provider, accounts]);
 
     useEffect(() => {
         const fetchData = async (library: JsonRpcProvider, account: string) => {
@@ -77,10 +77,10 @@ export const AccountOverview = () => {
             setVestingSchedules(vestingSchedules);
         };
 
-        if (library && account) {
-            fetchData(library, account).catch(console.error);
+        if (web3Provider && accounts) {
+            fetchData(web3Provider, accounts[0]).catch(console.error);
         }
-    }, [library, account]);
+    }, [web3Provider, accounts]);
 
     useEffect(() => {
         let locked = 0;
@@ -104,7 +104,7 @@ export const AccountOverview = () => {
         <div className="w-full h-full bg-black-800 rounded-[42px] inset-shadow relative">
             <div
                 className={`w-full h-full flex flex-col items-center px-4 lg:px-16 py-6 lg:py-10 ${
-                    account ? '' : 'blur-sm pointer-events-none'
+                    accounts ? '' : 'blur-sm pointer-events-none'
                 }`}
             >
                 <div className="w-full font-kanit-medium color-gray-gradient text-shadow text-3xl tracking-[.12em] mb-4 lg:mb-7 text-center lg:text-left">
@@ -152,7 +152,7 @@ export const AccountOverview = () => {
                     </div>
                 </div>
             </div>
-            {!account && <ConnectWallet />}
+            {!accounts && <ConnectWallet />}
         </div>
     );
 };

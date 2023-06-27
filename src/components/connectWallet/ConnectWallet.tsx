@@ -1,12 +1,13 @@
 import { GradientButtonWithIcon } from '../button/gradient/GradientButtonWithIcon';
-import { WalletConnectContext } from '../../context';
+
 import keyIcon from '../../assets/icons/key-icon.svg';
 import { useContext } from 'react';
+import { useWalletConnectClient } from '../../context/ClientContext';
 
 export const ConnectWallet = () => {
-    const { activateProvider } = useContext(WalletConnectContext);
+    const { connect } = useWalletConnectClient();
     const activate = async () => {
-        await activateProvider();
+        await connect('5');
     };
     return (
         <div className="w-full h-full absolute flex items-center justify-center top-0 left-0">

@@ -3,9 +3,9 @@ import { ConnectWallet } from '../../connectWallet/ConnectWallet';
 import { IVestingSchedule } from '../../../interfaces/vestingSchedule.interface';
 import { ScheduleTab } from './ScheduleTab';
 import { SchedulesList } from './SchedulesList/SchedulesList';
-import { WalletConnectContext } from '../../../context';
 import { colors } from '../../../constants/colors';
 import { useContext } from 'react';
+import { useWalletConnectClient } from '../../../context/ClientContext';
 
 interface Props {
     data: IVestingSchedule[];
@@ -13,12 +13,12 @@ interface Props {
 }
 
 export const VestingSchedule = ({ data, isLoading }: Props) => {
-    const { account } = useContext(WalletConnectContext);
+    const { accounts } = useWalletConnectClient();
     return (
         <div className="w-full h-full min-h-[80vh] lg:min-h-0 bg-black-700 rounded-[30px] inset-shadow relative">
             <div
                 className={`w-full h-full flex flex-col items-center px-4 ${
-                    account ? '' : 'blur-sm pointer-events-none'
+                    accounts ? '' : 'blur-sm pointer-events-none'
                 }`}
             >
                 <div className="w-full flex justify-start py-12 lg:px-6">
@@ -43,7 +43,7 @@ export const VestingSchedule = ({ data, isLoading }: Props) => {
                     )}
                 </div>
             </div>
-            {!account && <ConnectWallet />}
+            {!accounts && <ConnectWallet />}
         </div>
     );
 };

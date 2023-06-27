@@ -15,13 +15,13 @@ import { PositionsList } from '../PositionsList';
 import ReactModal from 'react-modal';
 import { Settings } from './Settings';
 import Slider from 'rc-slider';
-import { WalletConnectContext } from '../../../../context';
 import cancelIcon from '../../../../assets/icons/cancel-icon.svg';
 import { colors } from '../../../../constants/colors';
 import { customModalStyle } from '../../../../constants/modal';
 import { formatValue } from '../../../../utils/formatValue';
 import settingsIcon from './../../../../assets/icons/settings-icon.svg';
 import { useRemoveLiquidity } from '../../../../hooks/use-remove-liquidity';
+import { useWalletConnectClient } from '../../../../context/ClientContext';
 
 type Props = {
     isOpen: boolean;
@@ -40,7 +40,7 @@ export const RemoveLiquidityModal = ({
     refreshPositions,
     closeModal,
 }: Props) => {
-    const { account, library } = useContext(WalletConnectContext);
+    const { accounts, web3Provider } = useWalletConnectClient();
     const [step, setStep] = useState(1);
     const [selectedPosition, setSelectedPosition] = useState<
         IPositionDetails | undefined
@@ -73,13 +73,13 @@ export const RemoveLiquidityModal = ({
     };
 
     const onRemoveLiquidityClick = async () => {
-        if (library && account && selectedPosition) {
+        if (web3Provider && accounts && selectedPosition) {
             setIsLiquidityRemoving(true);
             await useRemoveLiquidity(
-                library,
+                web3Provider,
                 slippageTolerance,
                 transactionDeadline,
-                account,
+                accounts[0],
                 selectedPosition,
                 inputValue,
             );

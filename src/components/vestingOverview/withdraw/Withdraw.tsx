@@ -14,11 +14,11 @@ import { ConnectWallet } from '../../connectWallet/ConnectWallet';
 import { GradientButton } from '../../button/gradient/GradientButton';
 import { GradientButtonWithSpinner } from '../../button/gradient/GradientButtonWithSpinner';
 import { IVestingSchedule } from '../../../interfaces/vestingSchedule.interface';
-import { WalletConnectContext } from '../../../context';
 import { colors } from '../../../constants/colors';
 import { formatValue } from '../../../utils/formatValue';
 import logo from '../../../assets/icons/lake-logo.svg';
 import { useClaimTokensTransaction } from '../../../hooks/use-claim-tokens-transaction';
+import { useWalletConnectClient } from '../../../context/ClientContext';
 
 interface Props {
     data: IVestingSchedule[];
@@ -27,7 +27,7 @@ interface Props {
 }
 
 export const Withdraw = ({ data, isLoading, refresh }: Props) => {
-    const { library, account } = useContext(WalletConnectContext);
+    const { web3Provider, accounts } = useWalletConnectClient();
     const [isClaiming, setIsClaiming] = useState(false);
     const [transactionStatus, setTransactionStatus] = useState<
         Status | undefined
@@ -48,11 +48,11 @@ export const Withdraw = ({ data, isLoading, refresh }: Props) => {
     }, [data]);
 
     const onWithdrawClick = async () => {
-        if (library && account) {
+        if (web3Provider && accounts) {
             setIsClaiming(true);
             setTransactionStatus('PENDING');
             const tx = await useClaimTokensTransaction(
-                library.getSigner(account),
+                web3Provider.getSigner(accounts[0]),
             );
             if (tx) {
                 setTransactionHash(tx.hash);
@@ -81,7 +81,7 @@ export const Withdraw = ({ data, isLoading, refresh }: Props) => {
             <div className="w-full bg-black-700 rounded-[30px] inset-shadow relative">
                 <div
                     className={`w-full flex flex-col items-center justify-between px-8 py-6 overflow-auto ${
-                        account ? '' : 'blur-sm pointer-events-none'
+                        accounts ? '' : 'blur-sm pointer-events-none'
                     }`}
                 >
                     <div className="w-full flex justify-center font-kanit-medium color-gray-gradient text-shadow text-base tracking-[.12em]">
@@ -193,7 +193,7 @@ export const Withdraw = ({ data, isLoading, refresh }: Props) => {
                         </>
                     )}
                 </div>
-                {!account && <ConnectWallet />}
+                {!accounts && <ConnectWallet />}
             </div>
             {transactionStatus && (
                 <div className="w-full bg-black-700 rounded-[30px] inset-shadow mt-6 flex flex-col">

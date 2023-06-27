@@ -8,6 +8,8 @@ export const useTgeTimestamp = async (
     provider: JsonRpcProvider,
 ): Promise<number> => {
     try {
+        const network = await provider.getNetwork();
+        console.log(network, 'HERE');
         const { vestingScheduleAddress } = useConfig();
         const vestingScheduleContract = new Contract(
             vestingScheduleAddress,

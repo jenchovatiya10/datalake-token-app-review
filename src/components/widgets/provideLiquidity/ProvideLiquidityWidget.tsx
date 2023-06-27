@@ -7,15 +7,15 @@ import { IPositionDetails } from '../../../interfaces/positionDetails.interface'
 import { JsonRpcProvider } from '@ethersproject/providers';
 import { ProvideLiquidityModal } from './liquidity/provide/ProvideLiquidityModal';
 import { RemoveLiquidityModal } from './liquidity/RemoveLiquidityModal';
-import { WalletConnectContext } from '../../../context';
 import { formatValue } from '../../../utils/formatValue';
 import { parseBigNumber } from '../../../utils/parseBigNumber';
 import { useConfig } from '../../../hooks/use-config';
 import { usePositions } from '../../../hooks/use-positions';
 import { useTokenBalance } from '@usedapp/core';
+import { useWalletConnectClient } from '../../../context/ClientContext';
 
 export const ProvideLiquidityWidget = () => {
-    const { account, library } = useContext(WalletConnectContext);
+    const { accounts, web3Provider } = useWalletConnectClient();
     const { lakeAddress } = useConfig();
     const [arePositionsLoading, setArePositionsLoading] = useState(true);
     const [positions, setPositions] = useState<IPositionDetails[]>([]);
@@ -25,7 +25,7 @@ export const ProvideLiquidityWidget = () => {
         useState(false);
     const [refreshPositions, setRefreshPositions] = useState(0);
     const [lakeBalance, setLakeBalance] = useState(0);
-    const lakeBalanceAsBigNumber = useTokenBalance(lakeAddress, account);
+    const lakeBalanceAsBigNumber = useTokenBalance(lakeAddress, accounts[0]);
 
     useEffect(() => {
         const fetchData = async (account: string, library: JsonRpcProvider) => {
@@ -33,11 +33,11 @@ export const ProvideLiquidityWidget = () => {
             setArePositionsLoading(false);
         };
 
-        if (library && account) {
+        if (web3Provider && accounts) {
             setArePositionsLoading(true);
-            fetchData(account, library).catch(console.error);
+            fetchData(accounts[0], web3Provider).catch(console.error);
         }
-    }, [library, account, refreshPositions]);
+    }, [web3Provider, accounts, refreshPositions]);
 
     useEffect(() => {
         setLakeBalance(

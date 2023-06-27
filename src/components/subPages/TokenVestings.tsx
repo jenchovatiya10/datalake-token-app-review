@@ -4,13 +4,13 @@ import { IBeneficiaryOverview } from '../../interfaces/beneficiaryOverview.inter
 import { IVestingSchedule } from '../../interfaces/vestingSchedule.interface';
 import { JsonRpcProvider } from '@ethersproject/providers';
 import { VestingSchedule } from '../vestingOverview/vestingSchedule/VestingSchedule';
-import { WalletConnectContext } from '../../context';
 import { formatVestingScheduleData } from '../../utils/formatVestingScheduleData';
 import { useBeneficiaryOverview } from '../../hooks/use-beneficiary-overview';
 import { useTgeTimestamp } from '../../hooks/use-tge-timestamp';
+import { useWalletConnectClient } from '../../context/ClientContext';
 
 export const TokenVestings = () => {
-    const { account, library } = useContext(WalletConnectContext);
+    const { accounts, web3Provider } = useWalletConnectClient();
     const [vestingSchedules, setVestingSchedules] = useState<
         IVestingSchedule[]
     >([]);
@@ -33,11 +33,11 @@ export const TokenVestings = () => {
             setIsLoading(false);
         };
 
-        if (library && account) {
+        if (web3Provider && accounts) {
             setIsLoading(true);
-            fetchData(library, account).catch(console.error);
+            fetchData(web3Provider, accounts[0]).catch(console.error);
         }
-    }, [library, account]);
+    }, [web3Provider, accounts]);
 
     return (
         <div className="w-full flex flex-col items-center justify-center">

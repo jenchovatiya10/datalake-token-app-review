@@ -2,14 +2,14 @@ import '@uniswap/widgets/fonts.css';
 
 import { SwapWidget, Theme } from '@uniswap/widgets';
 
-import { WalletConnectContext } from '../../../context';
 import { colors } from '../../../constants/colors';
 import { tokens } from './tokenList';
 import { useConfig } from '../../../hooks/use-config';
 import { useContext } from 'react';
+import { useWalletConnectClient } from '../../../context/ClientContext';
 
 export const SwapCustomWidget = () => {
-    const { library } = useContext(WalletConnectContext);
+    const { web3Provider } = useWalletConnectClient();
     const {
         chainId,
         lakeAddress,
@@ -32,7 +32,7 @@ export const SwapCustomWidget = () => {
             <SwapWidget
                 hideConnectionUI
                 width="100%"
-                provider={library}
+                provider={web3Provider}
                 defaultOutputTokenAddress={lakeAddress}
                 convenienceFee={swapConvenienceFee}
                 convenienceFeeRecipient={{

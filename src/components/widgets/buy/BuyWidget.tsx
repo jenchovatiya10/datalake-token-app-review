@@ -1,9 +1,9 @@
 import { GradientButton } from '../../button/gradient/GradientButton';
-import { WalletConnectContext } from '../../../context';
 // @ts-ignore
 import transakSDK from '@transak/transak-sdk';
 import { useConfig } from '../../../hooks/use-config';
 import { useContext } from 'react';
+import { useWalletConnectClient } from '../../../context/ClientContext';
 
 const transakBasicConfig = {
     hostURL: window.location.origin,
@@ -15,7 +15,7 @@ const transakBasicConfig = {
 };
 
 export const BuyWidget = () => {
-    const { account } = useContext(WalletConnectContext);
+    const { accounts } = useWalletConnectClient();
     const { transakApiKey, transakEnv } = useConfig();
 
     const openTransak = (swapAsset: string) => {
@@ -23,7 +23,7 @@ export const BuyWidget = () => {
             ...transakBasicConfig,
             apiKey: transakApiKey,
             environment: transakEnv,
-            walletAddress: account,
+            walletAddress: accounts,
             hostURL: window.location.origin,
             defaultCryptoCurrency: swapAsset,
             cryptoCurrencyList: [swapAsset],

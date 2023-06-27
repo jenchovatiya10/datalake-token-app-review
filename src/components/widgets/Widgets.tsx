@@ -6,8 +6,8 @@ import { ConnectWallet } from '../connectWallet/ConnectWallet';
 import { GradientButton } from '../button/gradient/GradientButton';
 import { ProvideLiquidityWidget } from './provideLiquidity/ProvideLiquidityWidget';
 import { SwapCustomWidget } from './swap/SwapCustomWidget';
-import { WalletConnectContext } from '../../context';
 import { WidgetBody } from './WidgetBody';
+import { useWalletConnectClient } from '../../context/ClientContext';
 
 interface Widget {
     name: string;
@@ -34,7 +34,7 @@ const defaultWidgetsState = [
 ];
 
 export const Widgets = () => {
-    const { account } = useContext(WalletConnectContext);
+    const { accounts } = useWalletConnectClient();
     const [widgets, setWidgets] = useState<Widget[]>(defaultWidgetsState);
 
     const onWidgetClick = (id: number) => {
@@ -50,7 +50,7 @@ export const Widgets = () => {
         <div className="w-full h-full bg-black-700 rounded-[42px] inset-shadow relative">
             <div
                 className={`w-full h-full flex flex-col items-center px-20 pt-12 ${
-                    account ? '' : 'blur-sm pointer-events-none'
+                    accounts ? '' : 'blur-sm pointer-events-none'
                 }`}
             >
                 <div className="w-full flex justify-between">
@@ -80,7 +80,7 @@ export const Widgets = () => {
                     ))}
                 </div>
             </div>
-            {!account && <ConnectWallet />}
+            {!accounts && <ConnectWallet />}
         </div>
     );
 };
