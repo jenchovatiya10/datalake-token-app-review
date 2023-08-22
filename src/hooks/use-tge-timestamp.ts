@@ -1,24 +1,26 @@
-import { Contract } from 'ethers';
-import { JsonRpcProvider } from '@ethersproject/providers';
+import { useContractRead } from 'wagmi';
 import { parseBigNumber } from '../utils/parseBigNumber';
 import { useConfig } from './use-config';
 import { vestingScheduleAbi } from '../abis/vestingSchedule';
+import { useMemo } from 'react';
 
-export const useTgeTimestamp = async (
-    provider: JsonRpcProvider,
-): Promise<number> => {
+const useTgeTimestamp = (): number => {
+    const { vestingScheduleAddress } = useConfig();
     try {
-        const { vestingScheduleAddress } = useConfig();
-        const vestingScheduleContract = new Contract(
-            vestingScheduleAddress,
-            vestingScheduleAbi,
-            provider,
+        const { data, isLoading, isError } = useContractRead({
+            address: vestingScheduleAddress as `0x${string}`,
+            abi: vestingScheduleAbi,
+            functionName: 'tgeTimestamp',
+            watch: false,
+        });
+        return useMemo(
+            () => (typeof data !== 'undefined' ? parseBigNumber(data, 0) : 0),
+            [data, isLoading, isError],
         );
-        const tgeTimestampAsBigNumber =
-            await vestingScheduleContract.callStatic.tgeTimestamp();
-        return parseBigNumber(tgeTimestampAsBigNumber, 0);
     } catch (e) {
         console.error('Failed to get TGE timestamp: ', e);
         return 0;
     }
 };
+
+export default useTgeTimestamp;

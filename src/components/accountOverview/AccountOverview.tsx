@@ -1,11 +1,9 @@
 import { useContext, useEffect, useState } from 'react';
+import { useAccount } from 'wagmi';
 
-import { ASSET_LAKE } from '../../constants/assets';
 import { AccountMetric } from './AccountMetric';
 import { ConnectWallet } from '../connectWallet/ConnectWallet';
 import { IBeneficiaryOverview } from '../../interfaces/beneficiaryOverview.interface';
-import { IVestingSchedule } from '../../interfaces/vestingSchedule.interface';
-import { JsonRpcProvider } from '@ethersproject/providers';
 import { ProgressChart } from './progressChart/ProgressChart';
 import { REFRESH_LAKE_PRICE_INTERVAL } from '../../constants/commons';
 import { WalletConnectContext } from '../../context';
@@ -13,27 +11,21 @@ import dropIcon from '../../assets/icons/drop-icon.svg';
 import { formatVestingScheduleData } from '../../utils/formatVestingScheduleData';
 import lockClosedIcon from '../../assets/icons/lock-closed-icon.svg';
 import lockOpenIcon from '../../assets/icons/lock-open-icon.svg';
-import { parseBigNumber } from '../../utils/parseBigNumber';
-import { useBeneficiaryOverview } from '../../hooks/use-beneficiary-overview';
-import { useConfig } from '../../hooks/use-config';
+import useBeneficiaryOverview from '../../hooks/use-beneficiary-overview';
 import { useLakePrice } from '../../hooks/use-lake-price';
-import { usePositions } from '../../hooks/use-positions';
-import { useTgeTimestamp } from '../../hooks/use-tge-timestamp';
-import { useTokenBalance } from '@usedapp/core';
+import usePositions from '../../hooks/use-positions';
+import useTgeTimestamp from '../../hooks/use-tge-timestamp';
 
 export const AccountOverview = () => {
-    const { account, library } = useContext(WalletConnectContext);
-    const { lakeAddress } = useConfig();
-    const [lakeBalance, setLakeBalance] = useState(0);
+    const { lakeBalance } = useContext(WalletConnectContext);
+    const { address } = useAccount();
     const [lakePrice, setLakePrice] = useState(0);
     const [totalLocked, setTotalLocked] = useState(0);
     const [totalUnlocked, setTotalUnlocked] = useState(0);
     const [totalAllocated, setTotalAllocated] = useState(0);
-    const [positionsCount, setPositionsCount] = useState(0);
-    const [vestingSchedules, setVestingSchedules] = useState<
-        IVestingSchedule[]
-    >([]);
-    const lakeBalanceAsBigNumber = useTokenBalance(lakeAddress, account);
+    const beneficiaryOverview = useBeneficiaryOverview();
+    const tgeTimestamp = useTgeTimestamp();
+    const positions = usePositions();
 
     useEffect(() => {
         updatePrice().catch(console.error);
@@ -44,48 +36,14 @@ export const AccountOverview = () => {
     }, []);
 
     useEffect(() => {
-        setLakeBalance(
-            lakeBalanceAsBigNumber
-                ? parseBigNumber(lakeBalanceAsBigNumber, ASSET_LAKE.decimals)
-                : 0,
-        );
-    }, [lakeBalanceAsBigNumber]);
-
-    useEffect(() => {
-        const fetchData = async (library: JsonRpcProvider, account: string) => {
-            setPositionsCount((await usePositions(library, account)).length);
-        };
-
-        if (library && account) {
-            fetchData(library, account).catch(console.error);
-        }
-    }, [library, account]);
-
-    useEffect(() => {
-        const fetchData = async (library: JsonRpcProvider, account: string) => {
-            const beneficiaryOverview = await useBeneficiaryOverview(
-                library,
-                account,
-            );
-            const tgeTimestamp = await useTgeTimestamp(library);
-
-            const vestingSchedules = beneficiaryOverview.map(
-                (el: IBeneficiaryOverview) =>
-                    formatVestingScheduleData(el, tgeTimestamp),
-            );
-
-            setVestingSchedules(vestingSchedules);
-        };
-
-        if (library && account) {
-            fetchData(library, account).catch(console.error);
-        }
-    }, [library, account]);
-
-    useEffect(() => {
         let locked = 0;
         let unlocked = 0;
         let allocated = 0;
+        const vestingSchedules = beneficiaryOverview.map(
+            (el: IBeneficiaryOverview) =>
+                formatVestingScheduleData(el, tgeTimestamp),
+        );
+
         vestingSchedules.map((el) => {
             locked = locked + el.allocatedAmount - el.unlockedAmount;
             unlocked = unlocked + el.unlockedAmount - el.withdrawnAmount;
@@ -94,7 +52,7 @@ export const AccountOverview = () => {
         setTotalLocked(locked);
         setTotalUnlocked(unlocked);
         setTotalAllocated(allocated);
-    }, [vestingSchedules]);
+    }, [beneficiaryOverview, tgeTimestamp]);
 
     const updatePrice = async () => {
         setLakePrice(await useLakePrice());
@@ -104,7 +62,7 @@ export const AccountOverview = () => {
         <div className="w-full h-full bg-black-800 rounded-[42px] inset-shadow relative">
             <div
                 className={`w-full h-full flex flex-col items-center px-4 lg:px-16 py-6 lg:py-10 ${
-                    account ? '' : 'blur-sm pointer-events-none'
+                    address ? '' : 'blur-sm pointer-events-none'
                 }`}
             >
                 <div className="w-full font-kanit-medium color-gray-gradient text-shadow text-3xl tracking-[.12em] mb-4 lg:mb-7 text-center lg:text-left">
@@ -146,13 +104,13 @@ export const AccountOverview = () => {
                         <AccountMetric
                             title={'ACTIVE LP POSITIONS'}
                             iconSrc={dropIcon}
-                            value={positionsCount}
+                            value={positions.length}
                             showDecimals={false}
                         />
                     </div>
                 </div>
             </div>
-            {!account && <ConnectWallet />}
+            {!address && <ConnectWallet />}
         </div>
     );
 };

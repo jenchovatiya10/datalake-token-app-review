@@ -18,11 +18,7 @@ export const useRemoveLiquidity = async (
 ): Promise<void> => {
     try {
         const { nonfungiblePositionManagerAddress, lakeAddress } = useConfig();
-        const pool = await useUniswapPool(
-            provider,
-            positionDetails.tokenAddress,
-            lakeAddress,
-        );
+        const pool = useUniswapPool(positionDetails.tokenAddress, lakeAddress);
         const position = new Position({
             pool,
             liquidity: positionDetails.liquidity,

@@ -11,11 +11,10 @@ import { WalletConnectContext } from '../../../context';
 import { formatValue } from '../../../utils/formatValue';
 import { parseBigNumber } from '../../../utils/parseBigNumber';
 import { useConfig } from '../../../hooks/use-config';
-import { usePositions } from '../../../hooks/use-positions';
-import { useTokenBalance } from '@usedapp/core';
+import usePositions from '../../../hooks/use-positions';
 
 export const ProvideLiquidityWidget = () => {
-    const { account, library } = useContext(WalletConnectContext);
+    const { account, lakeBalance, library } = useContext(WalletConnectContext);
     const { lakeAddress } = useConfig();
     const [arePositionsLoading, setArePositionsLoading] = useState(true);
     const [positions, setPositions] = useState<IPositionDetails[]>([]);
@@ -24,28 +23,18 @@ export const ProvideLiquidityWidget = () => {
     const [isRemoveLiquidityModalOpen, setIsRemoveLiquidityModalOpen] =
         useState(false);
     const [refreshPositions, setRefreshPositions] = useState(0);
-    const [lakeBalance, setLakeBalance] = useState(0);
-    const lakeBalanceAsBigNumber = useTokenBalance(lakeAddress, account);
 
-    useEffect(() => {
-        const fetchData = async (account: string, library: JsonRpcProvider) => {
-            setPositions(await usePositions(library, account));
-            setArePositionsLoading(false);
-        };
+    // useEffect(() => {
+    //     const fetchData = async (account: string, library: JsonRpcProvider) => {
+    //         setPositions(await usePositions(library, account));
+    //         setArePositionsLoading(false);
+    //     };
 
-        if (library && account) {
-            setArePositionsLoading(true);
-            fetchData(account, library).catch(console.error);
-        }
-    }, [library, account, refreshPositions]);
-
-    useEffect(() => {
-        setLakeBalance(
-            lakeBalanceAsBigNumber
-                ? parseBigNumber(lakeBalanceAsBigNumber, ASSET_LAKE.decimals)
-                : 0,
-        );
-    }, [lakeBalanceAsBigNumber]);
+    //     if (library && account) {
+    //         setArePositionsLoading(true);
+    //         fetchData(account, library).catch(console.error);
+    //     }
+    // }, [library, account, refreshPositions]);
 
     return (
         <div className="w-full flex flex-col items-center mt-10 mb-4">

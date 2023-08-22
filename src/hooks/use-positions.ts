@@ -1,39 +1,60 @@
+import { useContractRead, useAccount, Address } from 'wagmi';
 import { IPositionDetails } from '../interfaces/positionDetails.interface';
-import { JsonRpcProvider } from '@ethersproject/providers';
 import { parseBigNumber } from '../utils/parseBigNumber';
 import { usePositionDetailsById } from './use-position-details-by-id';
-import { useUniswapV3PosContract } from './use-uniswap-v3-pos-contract';
+import { nonfungiblePositionManagerAbi } from '../abis/nonfungiblePositionManager';
+import { useConfig } from './use-config';
+import { useMemo } from 'react';
+import { isPositionActive } from '../utils/isPositionActive';
+import { usePositionDetails } from './use-position-details';
+import usePositionId from './use-position-id';
+import usePositionsBalance from './use-positions-balance';
 
-export const usePositions = async (
-    provider: JsonRpcProvider,
-    account: string,
-): Promise<IPositionDetails[]> => {
-    const positions: IPositionDetails[] = [];
+const usePositions = (): IPositionDetails[] => {
+    const { nonfungiblePositionManagerAddress } = useConfig();
     try {
-        const uniswapV3PosContract = useUniswapV3PosContract(provider);
-        const balance = await uniswapV3PosContract.callStatic.balanceOf(
-            account,
-        );
+        const positions: IPositionDetails[] = [];
+        const balance = usePositionsBalance();
         if (balance > 0) {
             for (let i = 0; i < balance; i++) {
-                const positionId = parseBigNumber(
-                    await uniswapV3PosContract.callStatic.tokenOfOwnerByIndex(
-                        account,
-                        i,
-                    ),
-                    0,
-                );
-                const posDetails = await usePositionDetailsById(
-                    provider,
-                    positionId,
-                );
-                if (posDetails) {
-                    positions.push(posDetails);
+                const positionId = usePositionId(i);
+
+                const {
+                    data: position,
+                    isLoading: areDetailsLoading,
+                    isError: areDetailsError,
+                } = useContractRead({
+                    address: nonfungiblePositionManagerAddress as `0x${string}`,
+                    abi: nonfungiblePositionManagerAbi,
+                    functionName: 'positions',
+                    args: [positionId!],
+                    enabled: !!positionId,
+                });
+
+                if (
+                    positionId &&
+                    position &&
+                    isPositionActive(
+                        position[2],
+                        position[3],
+                        parseBigNumber(position[7]),
+                    )
+                ) {
+                    const details = usePositionDetails(
+                        parseBigNumber(positionId, 0),
+                        position,
+                    );
+                    if (details) {
+                        positions.push(details);
+                    }
                 }
             }
         }
+        return useMemo(() => positions, [balance]);
     } catch (e) {
         console.error('Failed to get positions: ', e);
+        return [];
     }
-    return positions;
 };
+
+export default usePositions;

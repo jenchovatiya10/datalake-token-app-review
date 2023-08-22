@@ -4,7 +4,6 @@ import { ASSET_LAKE } from '../../constants/assets';
 import { Button } from '../button/Button';
 import CopyToClipboard from 'react-copy-to-clipboard';
 import { GradientButtonWithIcon } from '../button/gradient/GradientButtonWithIcon';
-import { JsonRpcProvider } from '@ethersproject/providers';
 import { LakeStats } from '../../interfaces/lakeStat.interface';
 import { REFRESH_STATS_INTERVAL } from '../../constants/commons';
 import { StatElement } from './StatElement';
@@ -13,6 +12,7 @@ import { formatValue } from '../../utils/formatValue';
 import metamaskIcon from './../../assets/icons/metamask-icon.svg';
 import { useConfig } from '../../hooks/use-config';
 import { useLakeStats } from '../../hooks/use-lake-stats';
+import { usePublicClient } from 'wagmi';
 
 const zeroStats = {
     marketCup: 0,
@@ -30,23 +30,21 @@ export const Stats = () => {
     const { lakeAddress } = useConfig();
     const { library } = useContext(WalletConnectContext);
 
+    const publicClient = usePublicClient();
+
     useEffect(() => {
         const interval = setInterval(() => {
-            if (library) {
-                fetchData(library).catch(console.error);
-            }
+            fetchData().catch(console.error);
         }, REFRESH_STATS_INTERVAL);
         return () => clearInterval(interval);
     }, []);
 
     useEffect(() => {
-        if (library) {
-            fetchData(library).catch(console.error);
-        }
-    }, [library]);
+        fetchData().catch(console.error);
+    }, [publicClient]);
 
-    const fetchData = async (library: JsonRpcProvider) => {
-        setLakeStats(await useLakeStats(library));
+    const fetchData = async () => {
+        setLakeStats(await useLakeStats(publicClient));
     };
 
     const addToMetamask = async () => {

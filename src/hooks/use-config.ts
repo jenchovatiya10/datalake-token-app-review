@@ -9,14 +9,6 @@ import {
 import { IPool } from '../interfaces/pool.interface';
 import { networks } from '../constants/networks';
 
-type DappConfig = {
-    readOnlyChainId: number;
-    readOnlyUrls: {
-        [key: number]: string;
-    };
-    multicallVersion: MulticallVersion;
-};
-type MulticallVersion = 1 | 2 | undefined;
 type SupportedChain = 'mainnet' | 'goerli';
 
 const chain: SupportedChain =
@@ -51,14 +43,6 @@ const getPools = (): IPool[] => {
 const pools = getPools();
 
 export const useConfig = () => {
-    const getDappConfig = (): DappConfig => ({
-        readOnlyChainId: networks[chain].chainId,
-        readOnlyUrls: {
-            [networks[chain].chainId]: networks[chain].rpcUrl,
-        },
-        multicallVersion: 2,
-    });
-
     const getPool = (token0: string, token1: string): IPool | undefined =>
         pools.find(
             (el) =>
@@ -90,6 +74,5 @@ export const useConfig = () => {
         pools,
         lakeApiUrl: process.env.REACT_APP_LAKE_API_URL || '',
         getPool,
-        getDappConfig,
     };
 };

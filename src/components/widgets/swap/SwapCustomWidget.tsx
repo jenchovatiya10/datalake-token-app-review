@@ -29,7 +29,7 @@ export const SwapCustomWidget = () => {
 
     return (
         <div>
-            <SwapWidget
+            {/* <SwapWidget
                 hideConnectionUI
                 width="100%"
                 provider={library}
@@ -40,7 +40,7 @@ export const SwapCustomWidget = () => {
                 }}
                 theme={theme}
                 tokenList={tokens}
-            />
+            /> */}
         </div>
     );
 };

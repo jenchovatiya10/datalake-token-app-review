@@ -5,13 +5,8 @@ import {
     MAX_TICK,
     TICKS_RANGE,
 } from '../../../../../constants/commons';
-import {
-    Immutables,
-    getPoolImmutables,
-    getPoolState,
-} from '../../../../../hooks/use-uniswap-pool';
+import { Immutables } from '../../../../../hooks/use-uniswap-pool';
 import { useContext, useEffect, useState } from 'react';
-import { useTokenAllowance, useTokenBalance } from '@usedapp/core';
 
 import { Button } from '../../../../button/Button';
 import { ButtonWithSpinner } from '../../../../button/ButtonWithSpinner';
@@ -81,17 +76,17 @@ export const SecondStep = ({
     const [isTokenApproving, setIsTokenApproving] = useState(false);
     const [isLakeApproving, setIsLakeApproving] = useState(false);
     const [isLiquidityProviding, setIsLiquidityProviding] = useState(false);
-    const tokenBalanceAsBigNumber = useTokenBalance(tokenAddress, account);
-    const tokenAllowance = useTokenAllowance(
-        tokenAddress,
-        account,
-        nonfungiblePositionManagerAddress,
-    );
-    const lakeAllowance = useTokenAllowance(
-        lakeAddress,
-        account,
-        nonfungiblePositionManagerAddress,
-    );
+    // const tokenBalanceAsBigNumber = useTokenBalance(tokenAddress, account);
+    // const tokenAllowance = useTokenAllowance(
+    //     tokenAddress,
+    //     account,
+    //     nonfungiblePositionManagerAddress,
+    // );
+    // const lakeAllowance = useTokenAllowance(
+    //     lakeAddress,
+    //     account,
+    //     nonfungiblePositionManagerAddress,
+    // );
 
     useEffect(() => {
         const getTokenPrice = async () => {
@@ -111,32 +106,32 @@ export const SecondStep = ({
         getLakePrice().catch(console.error);
     }, []);
 
-    useEffect(() => {
-        setTokenBalance(
-            tokenBalanceAsBigNumber
-                ? parseBigNumber(tokenBalanceAsBigNumber, tokenDecimals)
-                : 0,
-        );
-    }, [tokenBalanceAsBigNumber]);
+    // useEffect(() => {
+    //     setTokenBalance(
+    //         tokenBalanceAsBigNumber
+    //             ? parseBigNumber(tokenBalanceAsBigNumber, tokenDecimals)
+    //             : 0,
+    //     );
+    // }, [tokenBalanceAsBigNumber]);
 
     useEffect(() => {
         setDefaultSettings();
     }, [areSettingsOpen]);
 
-    useEffect(() => {
-        const fetchData = async (poolContract: Contract) => {
-            const immutables = await getPoolImmutables(poolContract);
-            const state = await getPoolState(poolContract);
-            setImmutables(immutables);
-            setNearestTick(
-                nearestUsableTick(state.tick, immutables.tickSpacing),
-            );
-        };
-        if (library && pool) {
-            const poolContract = usePoolContract(library, pool.poolAddress);
-            fetchData(poolContract).catch(console.error);
-        }
-    }, [pool]);
+    // useEffect(() => {
+    //     const fetchData = async (poolContract: Contract) => {
+    //         const immutables = await getPoolImmutables(poolContract);
+    //         const state = await getPoolState(poolContract);
+    //         setImmutables(immutables);
+    //         setNearestTick(
+    //             nearestUsableTick(state.tick, immutables.tickSpacing),
+    //         );
+    //     };
+    //     if (library && pool) {
+    //         const poolContract = usePoolContract(library, pool.poolAddress);
+    //         fetchData(poolContract).catch(console.error);
+    //     }
+    // }, [pool]);
 
     useEffect(() => {
         setTokenDecimals(
@@ -144,24 +139,24 @@ export const SecondStep = ({
         );
     }, [tokenAddress]);
 
-    useEffect(() => {
-        setIsTokenApproved(
-            (!!tokenAllowance &&
-                !!pool &&
-                parseBigNumber(tokenAllowance, tokenDecimals) >=
-                    tokenInputValue) ||
-                tokenInputValue === 0,
-        );
-    }, [tokenInputValue]);
+    // useEffect(() => {
+    //     setIsTokenApproved(
+    //         (!!tokenAllowance &&
+    //             !!pool &&
+    //             parseBigNumber(tokenAllowance, tokenDecimals) >=
+    //                 tokenInputValue) ||
+    //             tokenInputValue === 0,
+    //     );
+    // }, [tokenInputValue]);
 
-    useEffect(() => {
-        setIsLakeApproved(
-            (!!lakeAllowance &&
-                parseBigNumber(lakeAllowance, ASSET_LAKE.decimals) >=
-                    lakeInputValue) ||
-                lakeInputValue === 0,
-        );
-    }, [lakeInputValue]);
+    // useEffect(() => {
+    //     setIsLakeApproved(
+    //         (!!lakeAllowance &&
+    //             parseBigNumber(lakeAllowance, ASSET_LAKE.decimals) >=
+    //                 lakeInputValue) ||
+    //             lakeInputValue === 0,
+    //     );
+    // }, [lakeInputValue]);
 
     useEffect(() => {
         setTokenAddress(
@@ -177,27 +172,27 @@ export const SecondStep = ({
     };
 
     const onProvideLiquidityClick = async () => {
-        if (library && account) {
-            setIsLiquidityProviding(true);
-            await useProvideLiquidity(
-                library,
-                tokenInputValue,
-                tokenAddress,
-                tokenDecimals,
-                lakeInputValue,
-                slippageTolerance,
-                transactionDeadline,
-                tickLower,
-                tickUpper,
-                account,
-                selectedPosition,
-            );
-            setIsLiquidityProviding(false);
-            setLakeInputValue(0);
-            setTokenInputValue(0);
-            setAreSettingsOpen(false);
-            refreshPositions();
-        }
+        // if (library && account) {
+        //     setIsLiquidityProviding(true);
+        //     await useProvideLiquidity(
+        //         library,
+        //         tokenInputValue,
+        //         tokenAddress,
+        //         tokenDecimals,
+        //         lakeInputValue,
+        //         slippageTolerance,
+        //         transactionDeadline,
+        //         tickLower,
+        //         tickUpper,
+        //         account,
+        //         selectedPosition,
+        //     );
+        //     setIsLiquidityProviding(false);
+        //     setLakeInputValue(0);
+        //     setTokenInputValue(0);
+        //     setAreSettingsOpen(false);
+        //     refreshPositions();
+        // }
     };
 
     const onTokenValueChange = (value: number) => {
@@ -221,18 +216,18 @@ export const SecondStep = ({
             ? setIsLakeApproving(true)
             : setIsTokenApproving(true);
 
-        const tokenContract = new Contract(
-            tokenAddress,
-            ERC20Abi,
-            library?.getSigner(account),
-        );
+        // const tokenContract = new Contract(
+        //     tokenAddress,
+        //     ERC20Abi,
+        //     library?.getSigner(account),
+        // );
 
-        const resp = await tokenContract.approve(
-            nonfungiblePositionManagerAddress,
-            parseUnits(amount.toString(), tokenDecimals),
-        );
+        // const resp = await tokenContract.approve(
+        //     nonfungiblePositionManagerAddress,
+        //     parseUnits(amount.toString(), tokenDecimals),
+        // );
 
-        await resp.wait();
+        // await resp.wait();
 
         tokenAddress === lakeAddress
             ? setIsLakeApproving(false)

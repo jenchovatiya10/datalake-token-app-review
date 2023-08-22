@@ -1,12 +1,14 @@
 import { BLOCKS_PER_DAY } from '../constants/commons';
-import { JsonRpcProvider } from '@ethersproject/providers';
 import { useConfig } from './use-config';
 import { useLakeCirculationSupply } from './use-lake-circulation-supply';
 import { useLakePrice } from './use-lake-price';
+import { PublicClient } from 'viem';
+import { parseBigNumber } from '../utils/parseBigNumber';
 
-export const useLakeStats = async (provider: JsonRpcProvider) => {
+export const useLakeStats = async (client: PublicClient) => {
     const { poolDeploymentBlockNumber } = useConfig();
-    const pastBlock = (await provider.getBlockNumber()) - BLOCKS_PER_DAY;
+    const currentBlockNumber = parseBigNumber(await client.getBlockNumber(), 0);
+    const pastBlock = currentBlockNumber - BLOCKS_PER_DAY;
     const lakePrice = await useLakePrice();
     const pastLakePrice = await useLakePrice(
         pastBlock < poolDeploymentBlockNumber

@@ -73,21 +73,21 @@ export const RemoveLiquidityModal = ({
     };
 
     const onRemoveLiquidityClick = async () => {
-        if (library && account && selectedPosition) {
-            setIsLiquidityRemoving(true);
-            await useRemoveLiquidity(
-                library,
-                slippageTolerance,
-                transactionDeadline,
-                account,
-                selectedPosition,
-                inputValue,
-            );
-            setInputValue(0);
-            setIsLiquidityRemoving(false);
-            refreshPositions();
-            setStep(1);
-        }
+        // if (library && account && selectedPosition) {
+        //     setIsLiquidityRemoving(true);
+        //     await useRemoveLiquidity(
+        //         library,
+        //         slippageTolerance,
+        //         transactionDeadline,
+        //         account,
+        //         selectedPosition,
+        //         inputValue,
+        //     );
+        //     setInputValue(0);
+        //     setIsLiquidityRemoving(false);
+        //     refreshPositions();
+        //     setStep(1);
+        // }
     };
 
     const onCloseClick = () => {

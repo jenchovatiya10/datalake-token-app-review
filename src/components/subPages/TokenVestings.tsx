@@ -6,8 +6,8 @@ import { JsonRpcProvider } from '@ethersproject/providers';
 import { VestingSchedule } from '../vestingOverview/vestingSchedule/VestingSchedule';
 import { WalletConnectContext } from '../../context';
 import { formatVestingScheduleData } from '../../utils/formatVestingScheduleData';
-import { useBeneficiaryOverview } from '../../hooks/use-beneficiary-overview';
-import { useTgeTimestamp } from '../../hooks/use-tge-timestamp';
+import useBeneficiaryOverview from '../../hooks/use-beneficiary-overview';
+import useTgeTimestamp from '../../hooks/use-tge-timestamp';
 
 export const TokenVestings = () => {
     const { account, library } = useContext(WalletConnectContext);
@@ -17,26 +17,23 @@ export const TokenVestings = () => {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        const fetchData = async (library: JsonRpcProvider, account: string) => {
-            const beneficiaryOverview = await useBeneficiaryOverview(
-                library,
-                account,
-            );
-            const tgeTimestamp = await useTgeTimestamp(library);
-
-            const vestingSchedules = beneficiaryOverview.map(
-                (el: IBeneficiaryOverview) =>
-                    formatVestingScheduleData(el, tgeTimestamp),
-            );
-
-            setVestingSchedules(vestingSchedules);
-            setIsLoading(false);
-        };
-
-        if (library && account) {
-            setIsLoading(true);
-            fetchData(library, account).catch(console.error);
-        }
+        // const fetchData = async (library: JsonRpcProvider, account: string) => {
+        //     const beneficiaryOverview = await useBeneficiaryOverview(
+        //         library,
+        //         account,
+        //     );
+        //     const tgeTimestamp = await useTgeTimestamp(library);
+        //     const vestingSchedules = beneficiaryOverview.map(
+        //         (el: IBeneficiaryOverview) =>
+        //             formatVestingScheduleData(el, tgeTimestamp),
+        //     );
+        //     setVestingSchedules(vestingSchedules);
+        //     setIsLoading(false);
+        // };
+        // if (library && account) {
+        //     setIsLoading(true);
+        //     fetchData(library, account).catch(console.error);
+        // }
     }, [library, account]);
 
     return (

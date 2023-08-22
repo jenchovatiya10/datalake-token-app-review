@@ -51,26 +51,26 @@ export const Withdraw = ({ data, isLoading, refresh }: Props) => {
         if (library && account) {
             setIsClaiming(true);
             setTransactionStatus('PENDING');
-            const tx = await useClaimTokensTransaction(
-                library.getSigner(account),
-            );
-            if (tx) {
-                setTransactionHash(tx.hash);
-                const receipt = await tx.wait();
-                setTransactionStatus(
-                    receipt.status === 1 ? 'SUCCESSFUL' : 'FAILED',
-                );
-                setTimeout(
-                    () => {
-                        setTransactionStatus(undefined);
-                    },
-                    receipt.status === 1
-                        ? SUCCESSFUL_TRANSACTION_DELAY
-                        : FAILED_TRANSACTION_DELAY,
-                );
-            } else {
-                setTransactionStatus(undefined);
-            }
+            // const tx = await useClaimTokensTransaction(
+            //     library.getSigner(account),
+            // );
+            // if (tx) {
+            //     setTransactionHash(tx.hash);
+            //     const receipt = await tx.wait();
+            //     setTransactionStatus(
+            //         receipt.status === 1 ? 'SUCCESSFUL' : 'FAILED',
+            //     );
+            //     setTimeout(
+            //         () => {
+            //             setTransactionStatus(undefined);
+            //         },
+            //         receipt.status === 1
+            //             ? SUCCESSFUL_TRANSACTION_DELAY
+            //             : FAILED_TRANSACTION_DELAY,
+            //     );
+            // } else {
+            //     setTransactionStatus(undefined);
+            // }
             setIsClaiming(false);
             refresh();
         }

@@ -22,7 +22,7 @@ export const useProvideLiquidity = async (
 ): Promise<void> => {
     try {
         const { lakeAddress, nonfungiblePositionManagerAddress } = useConfig();
-        const pool = await useUniswapPool(provider, tokenAddress, lakeAddress);
+        const pool = useUniswapPool(tokenAddress, lakeAddress);
         const position = Position.fromAmounts({
             pool,
             amount0: Math.round(tokenAmount * 10 ** tokenDecimals),

@@ -1,6 +1,7 @@
-import { ethers } from 'ethers';
+import { BigNumberish, ethers } from 'ethers';
 
 export const parseBigNumber = (
-    bigNumber: ethers.BigNumber,
+    bigNumber: BigNumberish | undefined,
     decimals = 18,
-): number => parseFloat(ethers.utils.formatUnits(bigNumber, decimals));
+): number =>
+    bigNumber ? parseFloat(ethers.utils.formatUnits(bigNumber, decimals)) : 0;

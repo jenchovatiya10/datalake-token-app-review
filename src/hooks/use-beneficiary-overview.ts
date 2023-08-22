@@ -1,25 +1,32 @@
-import { Contract } from 'ethers';
+import { useContractRead, useAccount, Address } from 'wagmi';
 import { IBeneficiaryOverview } from '../interfaces/beneficiaryOverview.interface';
-import { JsonRpcProvider } from '@ethersproject/providers';
 import { useConfig } from './use-config';
 import { vestingScheduleAbi } from '../abis/vestingSchedule';
+import { useMemo } from 'react';
 
-export const useBeneficiaryOverview = async (
-    provider: JsonRpcProvider,
-    account: string,
-): Promise<IBeneficiaryOverview[]> => {
+const useBeneficiaryOverview = (): IBeneficiaryOverview[] => {
     const { vestingScheduleAddress } = useConfig();
-    const vestingScheduleContract = new Contract(
-        vestingScheduleAddress,
-        vestingScheduleAbi,
-        provider,
-    );
+    const { address } = useAccount();
     try {
-        return await vestingScheduleContract.callStatic.getBeneficiaryOverview(
-            account,
+        const { data, isLoading, isError } = useContractRead({
+            address: vestingScheduleAddress as `0x${string}`,
+            abi: vestingScheduleAbi,
+            functionName: 'getBeneficiaryOverview',
+            args: [address as Address],
+            enabled: !!address,
+            watch: true,
+        });
+        return useMemo(
+            () =>
+                typeof data !== 'undefined'
+                    ? (data as IBeneficiaryOverview[])
+                    : [],
+            [data, isLoading, isError],
         );
     } catch (e) {
         console.error('Failed to get beneficiary overview: ', e);
         return [];
     }
 };
+
+export default useBeneficiaryOverview;
